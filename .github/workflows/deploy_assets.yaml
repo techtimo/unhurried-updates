@@ -1,0 +1,61 @@
+name: Deploy WP.org Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.wordpress-org/**'
+      - 'pluginreadme.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-deploy
+
+jobs:
+  deploy-assets:
+    name: Sync assets and readme to WP.org SVN
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Deploy to WordPress.org SVN
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          SVN_URL=https://plugins.svn.wordpress.org/update-cooldown
+          STABLE=$(sed -nE 's/^Stable tag: +([^ ]+)$/\1/p' pluginreadme.md)
+          # A readme that names a version WP.org does not have yet belongs to the release workflow.
+          if [[ $(curl -s -o /dev/null -w '%{http_code}' --retry 3 "$SVN_URL/tags/$STABLE/") == 404 ]]; then
+            echo "::notice::Version $STABLE is not on WP.org yet, skipping."
+            exit 0
+          fi
+
+          sudo apt-get install -y subversion
+          svn checkout --depth immediates "$SVN_URL" /tmp/svn
+          cd /tmp/svn
+          svn update --set-depth infinity assets
+          svn update --set-depth files trunk "tags/$STABLE"
+          rsync -rc --delete --exclude=.svn "$GITHUB_WORKSPACE/.wordpress-org/" assets/
+          # WP.org shows the readme of the stable tag, not the one in trunk.
+          cp "$GITHUB_WORKSPACE/pluginreadme.md" trunk/readme.txt
+          cp "$GITHUB_WORKSPACE/pluginreadme.md" "tags/$STABLE/readme.txt"
+          svn add --force assets
+          svn status assets | sed -n 's/^! *//p' | xargs -r -d '\n' svn delete --force
+
+          if [[ -z $(svn status -q) ]]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          svn commit \
+              --username "$SVN_USERNAME" \
+              --password "$SVN_PASSWORD" \
+              --no-auth-cache \
+              --non-interactive \
+              -m "Update WP.org assets and readme"
