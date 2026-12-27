@@ -33,7 +33,18 @@ jobs:
         id: build
         run: bin/build.sh
 
+      - name: Check whether the plugin is on WP.org
+        id: listing
+        run: |
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 https://plugins.svn.wordpress.org/unhurried-updates/)
+          case $STATUS in
+            200) echo "live=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "::notice::The plugin is not on WP.org yet, nothing is released." ;;
+            *) echo "::error::WP.org answered with status $STATUS"; exit 1 ;;
+          esac
+
       - name: Create GitHub release
+        if: steps.listing.outputs.live == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.build.outputs.version }}
@@ -55,6 +66,7 @@ jobs:
 
       - name: Check whether WP.org needs this version
         id: wporg
+        if: steps.listing.outputs.live == 'true'
         env:
           VERSION: ${{ steps.build.outputs.version }}
         run: |
@@ -62,8 +74,6 @@ jobs:
           status() { curl -s -o /dev/null -w '%{http_code}' --retry 3 "$1"; }
           if [[ $VERSION == *-* ]]; then
             echo "Pre-releases are not deployed to WP.org."
-          elif [[ $(status "$SVN_URL/") == 404 ]]; then
-            echo "::notice::The plugin is not on WP.org yet, skipping the deployment."
           elif [[ $(status "$SVN_URL/tags/$VERSION/") == 404 ]]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else

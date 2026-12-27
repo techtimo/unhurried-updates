@@ -48,4 +48,4 @@ CI runs them on the oldest supported and the latest WordPress version, plus the 
 
 When CI passes, the release workflow tags the version, creates a GitHub release with the zip and deploys to WordPress.org. Changes to the readme or to `.wordpress-org/` are deployed without a release.
 
-Deploying needs the repository secrets `SVN_USERNAME` and `SVN_PASSWORD`. Until the plugin is approved on WordPress.org, the deploy steps are skipped. After the approval, run the workflow **Release & Deploy** by hand to publish the current version.
+Deploying needs the repository secrets `SVN_USERNAME` and `SVN_PASSWORD`. Until the plugin is approved on WordPress.org, nothing is released, not even on GitHub. For the submission, create the zip with `bin/build.sh`. After the approval, add the secrets and run the workflow **Release & Deploy** by hand to publish the current version.
