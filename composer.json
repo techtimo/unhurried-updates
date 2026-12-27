@@ -1,6 +1,6 @@
 {
-    "name": "techtimo/update-cooldown",
-    "description": "Development tools for the Update Cooldown WordPress plugin. The plugin itself has no dependencies.",
+    "name": "techtimo/unhurried-updates",
+    "description": "Development tools for the Unhurried Updates WordPress plugin. The plugin itself has no dependencies.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require-dev": {

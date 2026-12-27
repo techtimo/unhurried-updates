@@ -29,7 +29,7 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
         run: |
-          SVN_URL=https://plugins.svn.wordpress.org/update-cooldown
+          SVN_URL=https://plugins.svn.wordpress.org/unhurried-updates
           STABLE=$(sed -nE 's/^Stable tag: +([^ ]+)$/\1/p' pluginreadme.md)
           # A readme that names a version WP.org does not have yet belongs to the release workflow.
           if [[ $(curl -s -o /dev/null -w '%{http_code}' --retry 3 "$SVN_URL/tags/$STABLE/") == 404 ]]; then

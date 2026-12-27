@@ -47,9 +47,9 @@ jobs:
             FLAGS+=(--prerelease)
           fi
           awk -v heading="### ${VERSION%%-*}" '$0 == heading {found=1; next} found && /^#/ {exit} found' pluginreadme.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$VERSION" "update-cooldown-$VERSION.zip" \
+          gh release create "$VERSION" "unhurried-updates-$VERSION.zip" \
               --target "$(git rev-parse HEAD)" \
-              --title "Update Cooldown $VERSION" \
+              --title "Unhurried Updates $VERSION" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               "${FLAGS[@]}"
 
@@ -58,7 +58,7 @@ jobs:
         env:
           VERSION: ${{ steps.build.outputs.version }}
         run: |
-          SVN_URL=https://plugins.svn.wordpress.org/update-cooldown
+          SVN_URL=https://plugins.svn.wordpress.org/unhurried-updates
           status() { curl -s -o /dev/null -w '%{http_code}' --retry 3 "$1"; }
           if [[ $VERSION == *-* ]]; then
             echo "Pre-releases are not deployed to WP.org."
@@ -88,10 +88,10 @@ jobs:
           VERSION: ${{ steps.build.outputs.version }}
         run: |
           sudo apt-get install -y subversion
-          svn checkout --depth immediates https://plugins.svn.wordpress.org/update-cooldown /tmp/svn
+          svn checkout --depth immediates https://plugins.svn.wordpress.org/unhurried-updates /tmp/svn
           cd /tmp/svn
           svn update --set-depth infinity trunk
-          rsync -rc --delete --exclude=.svn "$GITHUB_WORKSPACE/build/update-cooldown/" trunk/
+          rsync -rc --delete --exclude=.svn "$GITHUB_WORKSPACE/build/unhurried-updates/" trunk/
           svn add --force trunk
           svn status trunk | sed -n 's/^! *//p' | xargs -r -d '\n' svn delete --force
           svn copy trunk "tags/$VERSION"

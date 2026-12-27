@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SLUG=update-cooldown
+SLUG=unhurried-updates
 VERSION=$(sed -nE 's/^ \* Version: +([^ ]+)$/\1/p' "$SLUG.php")
 STABLE=$(sed -nE 's/^Stable tag: +([^ ]+)$/\1/p' pluginreadme.md)
 

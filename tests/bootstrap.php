@@ -9,7 +9,7 @@ require_once $wp_phpunit . '/includes/functions.php';
 tests_add_filter(
 	'muplugins_loaded',
 	function () {
-		require dirname( __DIR__ ) . '/update-cooldown.php';
+		require dirname( __DIR__ ) . '/unhurried-updates.php';
 	}
 );
 

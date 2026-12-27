@@ -51,7 +51,7 @@ class CooldownTest extends WP_UnitTestCase {
 
 	private function seen_ago( $seconds, $version = '2.0' ) {
 		update_option(
-			'update_cooldown_seen',
+			'unhurried_updates_seen',
 			array(
 				self::PLUGIN => array(
 					'version' => $version,
@@ -63,7 +63,7 @@ class CooldownTest extends WP_UnitTestCase {
 	}
 
 	private function entry() {
-		return get_option( 'update_cooldown_seen' )[ self::PLUGIN ];
+		return get_option( 'unhurried_updates_seen' )[ self::PLUGIN ];
 	}
 
 	public function test_first_sight_starts_the_wait() {
@@ -74,7 +74,7 @@ class CooldownTest extends WP_UnitTestCase {
 
 	public function test_seen_option_is_not_autoloaded() {
 		$this->updates( $this->offer() );
-		$this->assertArrayNotHasKey( 'update_cooldown_seen', wp_load_alloptions( true ) );
+		$this->assertArrayNotHasKey( 'unhurried_updates_seen', wp_load_alloptions( true ) );
 	}
 
 	public function test_waits_for_the_default_of_three_days() {
@@ -95,7 +95,7 @@ class CooldownTest extends WP_UnitTestCase {
 		$this->seen_ago( 10 * DAY_IN_SECONDS );
 		$this->assertFalse( $this->updates( $this->offer( '2.1' ) ) );
 		$this->assertSame( '2.1', $this->entry()['version'] );
-		$this->assertCount( 1, get_option( 'update_cooldown_seen' ) );
+		$this->assertCount( 1, get_option( 'unhurried_updates_seen' ) );
 	}
 
 	public function test_timestamp_in_the_future_restarts_the_wait() {
@@ -105,15 +105,15 @@ class CooldownTest extends WP_UnitTestCase {
 	}
 
 	public function test_corrupt_option_restarts_the_wait() {
-		update_option( 'update_cooldown_seen', 'garbage' );
+		update_option( 'unhurried_updates_seen', 'garbage' );
 		$this->assertFalse( $this->updates( $this->offer() ) );
 		$this->assertSame( '2.0', $this->entry()['version'] );
 	}
 
 	public function test_zero_days_switches_the_wait_off() {
-		update_option( 'update_cooldown_days', 0 );
+		update_option( 'unhurried_updates_days', 0 );
 		$this->assertTrue( $this->updates( $this->offer() ) );
-		$this->assertFalse( get_option( 'update_cooldown_seen' ) );
+		$this->assertFalse( get_option( 'unhurried_updates_seen' ) );
 	}
 
 	public function test_forced_update_passes() {
@@ -146,9 +146,9 @@ class CooldownTest extends WP_UnitTestCase {
 			'new_version' => '2.0',
 		);
 		$this->assertTrue( $this->updates( $theme, 'theme' ) );
-		$this->assertFalse( has_filter( 'auto_update_core', 'update_cooldown_filter' ) );
-		$this->assertFalse( has_filter( 'auto_update_translation', 'update_cooldown_filter' ) );
-		$this->assertFalse( get_option( 'update_cooldown_seen' ) );
+		$this->assertFalse( has_filter( 'auto_update_core', 'unhurried_updates_filter' ) );
+		$this->assertFalse( has_filter( 'auto_update_translation', 'unhurried_updates_filter' ) );
+		$this->assertFalse( get_option( 'unhurried_updates_seen' ) );
 	}
 
 	public function test_empty_update_transient_keeps_the_wait() {
@@ -163,14 +163,14 @@ class CooldownTest extends WP_UnitTestCase {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
 		$result = WP_Site_Health::get_instance()->detect_plugin_theme_auto_update_issues();
 		$this->assertSame( 'good', $result->status );
-		$this->assertFalse( get_option( 'update_cooldown_seen' ) );
+		$this->assertFalse( get_option( 'unhurried_updates_seen' ) );
 	}
 
 	/** @dataProvider days */
 	public function test_setting_is_limited( $input, $expected ) {
-		update_cooldown_register_setting();
-		update_option( 'update_cooldown_days', $input );
-		$this->assertEquals( $expected, get_option( 'update_cooldown_days' ) );
+		unhurried_updates_register_setting();
+		update_option( 'unhurried_updates_days', $input );
+		$this->assertEquals( $expected, get_option( 'unhurried_updates_days' ) );
 	}
 
 	public function days() {
@@ -184,12 +184,12 @@ class CooldownTest extends WP_UnitTestCase {
 	}
 
 	public function test_uninstall_removes_both_options() {
-		update_option( 'update_cooldown_days', 5 );
+		update_option( 'unhurried_updates_days', 5 );
 		$this->seen_ago( 0 );
-		define( 'WP_UNINSTALL_PLUGIN', 'update-cooldown/update-cooldown.php' );
+		define( 'WP_UNINSTALL_PLUGIN', 'unhurried-updates/unhurried-updates.php' );
 		require dirname( __DIR__ ) . '/uninstall.php';
 		// Read the table, because a registered setting falls back to its default.
 		global $wpdb;
-		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->options WHERE option_name LIKE 'update\_cooldown\_%'" ) );
+		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->options WHERE option_name LIKE 'unhurried\_updates\_%'" ) );
 	}
 }

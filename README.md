@@ -1,4 +1,4 @@
-# ⏳ Update Cooldown
+# ⏳ Unhurried Updates
 
 [![CI](https://github.com/techtimo/WP-automatic-update-delay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/techtimo/WP-automatic-update-delay/actions/workflows/ci.yml)
 
@@ -16,8 +16,8 @@ WordPress asks the `auto_update_plugin` filter before every automatic plugin upd
 
 | Option | Content |
 | --- | --- |
-| `update_cooldown_days` | Days to wait, 0 to 30 |
-| `update_cooldown_seen` | Plugin file → version and time first seen, at most one entry per plugin, not autoloaded |
+| `unhurried_updates_days` | Days to wait, 0 to 30 |
+| `unhurried_updates_seen` | Plugin file → version and time first seen, at most one entry per plugin, not autoloaded |
 
 Please keep it small. Logs, mails, REST endpoints, JavaScript, custom tables and cron jobs are out of scope.
 
@@ -31,7 +31,7 @@ You need PHP, Composer, a MySQL or MariaDB server and an unpacked copy of WordPr
 | `composer lint` | Check the WordPress Coding Standards |
 | `composer format` | Fix what can be fixed automatically |
 | `composer test` | Run the PHPUnit tests |
-| `bin/build.sh` | Create `build/update-cooldown/` and `update-cooldown-<version>.zip` |
+| `bin/build.sh` | Create `build/unhurried-updates/` and `unhurried-updates-<version>.zip` |
 
 The tests **drop all tables** in their database, so give them an empty one:
 
@@ -43,7 +43,7 @@ CI runs them on the oldest supported and the latest WordPress version, plus the 
 
 ## Release
 
-1. Set the new version in `update-cooldown.php` (`Version:`) and `pluginreadme.md` (`Stable tag:`), and add a changelog entry. For a pre-release such as `1.1.0-rc.1`, leave the stable tag alone.
+1. Set the new version in `unhurried-updates.php` (`Version:`) and `pluginreadme.md` (`Stable tag:`), and add a changelog entry. For a pre-release such as `1.1.0-rc.1`, leave the stable tag alone.
 2. Merge to `main`.
 
 When CI passes, the release workflow tags the version, creates a GitHub release with the zip and deploys to WordPress.org. Changes to the readme or to `.wordpress-org/` are deployed without a release.

@@ -90,13 +90,13 @@ jobs:
       - name: Run Plugin Check
         uses: wordpress/plugin-check-action@v1
         with:
-          build-dir: build/update-cooldown
+          build-dir: build/unhurried-updates
 
       - name: Upload plugin zip
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v6
         with:
-          name: update-cooldown-plugin
-          path: update-cooldown-*.zip
+          name: unhurried-updates-plugin
+          path: unhurried-updates-*.zip
           if-no-files-found: error
           retention-days: 7

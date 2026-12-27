@@ -2,10 +2,10 @@
 /**
  * Removes everything the plugin stored.
  *
- * @package Update_Cooldown
+ * @package Unhurried_Updates
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option( 'update_cooldown_days' );
-delete_option( 'update_cooldown_seen' );
+delete_option( 'unhurried_updates_days' );
+delete_option( 'unhurried_updates_seen' );
