@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Unhurried Updates
- * Plugin URI:        https://github.com/techtimo/WP-automatic-update-delay
+ * Plugin URI:        https://github.com/techtimo/unhurried-updates
  * Description:       A cooldown for automatic plugin updates: new versions wait a few days before WordPress installs them.
  * Version:           1.0.0
  * Requires at least: 6.6

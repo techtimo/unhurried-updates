@@ -1,6 +1,6 @@
 # ⏳ Unhurried Updates
 
-[![CI](https://github.com/techtimo/WP-automatic-update-delay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/techtimo/WP-automatic-update-delay/actions/workflows/ci.yml)
+[![CI](https://github.com/techtimo/unhurried-updates/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/techtimo/unhurried-updates/actions/workflows/ci.yml)
 
 A very small WordPress plugin that does one thing: automatic plugin updates wait a few days before WordPress installs them.
 
