@@ -41,7 +41,7 @@ The plugin never switches automatic updates on. You still choose on the Plugins 
 
 ### WordPress.org already holds back new releases. Why wait longer?
 
-Since June 2026 WordPress.org holds back new releases for a short time, originally up to 24 hours, before offering them for automatic updates. That hold is set by WordPress.org and can change. This plugin adds a wait that you control. It also covers plugins that are updated from elsewhere, as long as they use the WordPress updater.
+Since June 2026 WordPress.org holds back new releases for a short time, originally up to 24 hours, before sites are offered the update at all, whether automatic or by hand. That hold is set by WordPress.org and can change. This plugin adds a wait that you control. It also covers plugins that are updated from elsewhere, as long as they use the WordPress updater.
 
 ### When does the wait start?
 
